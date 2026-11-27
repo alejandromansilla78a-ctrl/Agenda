@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "Subject": {
+      "title": "Subject",
+      "description": "A student academic subject or course.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the subject (1-60 chars)."
+        },
+        "code": {
+          "type": "string",
+          "description": "Optional course code (0-20 chars)."
+        },
+        "professor": {
+          "type": "string",
+          "description": "Optional professor name (0-60 chars)."
+        },
+        "room": {
+          "type": "string",
+          "description": "Optional default classroom (0-40 chars)."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hex color string (#RRGGBB)."
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Course credits (0-30)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "colorHex",
+        "credits",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduleBlock": {
+      "title": "ScheduleBlock",
+      "description": "A weekly recurring class block for a student's timetable.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Optional linked Subject document ID."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Display name of the class/subject (1-80 chars)."
+        },
+        "room": {
+          "type": "string",
+          "description": "Optional classroom or lab (0-40 chars)."
+        },
+        "dayOfWeek": {
+          "type": "integer",
+          "description": "ISO day of week (1=Monday .. 7=Sunday)."
+        },
+        "startMinutes": {
+          "type": "integer",
+          "description": "Minutes since midnight for class start (0..1439)."
+        },
+        "endMinutes": {
+          "type": "integer",
+          "description": "Minutes since midnight for class end (1..1440)."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hex color string (#RRGGBB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "subjectName",
+        "dayOfWeek",
+        "startMinutes",
+        "endMinutes",
+        "colorHex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgendaTask": {
+      "title": "AgendaTask",
+      "description": "A student task, exam, project, or calendar event.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task or event title (1-120 chars)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional notes or details (0-500 chars)."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Optional associated subject name (0-80 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["TASK", "EXAM", "EVENT", "PROJECT"],
+          "description": "Item category."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Priority level."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date in YYYY-MM-DD format."
+        },
+        "dueTime": {
+          "type": "string",
+          "description": "Optional due time in HH:mm format or empty string."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hex color string (#RRGGBB)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "priority",
+        "dueDate",
+        "colorHex",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Per-user academic subjects collection."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduleBlock" },
+      "description": "Per-user weekly class timetable blocks."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgendaTask" },
+      "description": "Per-user tasks, exams, projects, and calendar events."
+    }
+  }
+}

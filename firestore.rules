@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidColorHex(value) {
+      return value is string && value.size() == 7 && value.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidSubject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             (!('code' in data) || (data.code is string && data.code.size() <= 20)) &&
+             (!('professor' in data) || (data.professor is string && data.professor.size() <= 60)) &&
+             (!('room' in data) || (data.room is string && data.room.size() <= 40)) &&
+             isValidColorHex(data.colorHex) &&
+             data.credits is int && data.credits >= 0 && data.credits <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScheduleBlock(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             (!('subjectId' in data) || (data.subjectId is string && data.subjectId.size() <= 128)) &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 80 &&
+             (!('room' in data) || (data.room is string && data.room.size() <= 40)) &&
+             data.dayOfWeek is int && data.dayOfWeek >= 1 && data.dayOfWeek <= 7 &&
+             data.startMinutes is int && data.startMinutes >= 0 && data.startMinutes <= 1439 &&
+             data.endMinutes is int && data.endMinutes > data.startMinutes && data.endMinutes <= 1440 &&
+             isValidColorHex(data.colorHex) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAgendaTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+             (!('subjectName' in data) || (data.subjectName is string && data.subjectName.size() <= 80)) &&
+             data.category is string && data.category in ['TASK', 'EXAM', 'EVENT', 'PROJECT'] &&
+             data.priority is string && data.priority in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.dueDate is string && data.dueDate.size() == 10 && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             (!('dueTime' in data) || (data.dueTime is string && (data.dueTime == '' || data.dueTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')))) &&
+             isValidColorHex(data.colorHex) &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/subjects/{subjectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(subjectId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(subjectId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'colorHex', 'credits', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'code', 'professor', 'room', 'colorHex', 'credits', 'createdAt', 'updatedAt']) &&
+                       isValidSubject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(subjectId) &&
+                       isValidSubject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'professor', 'room', 'colorHex', 'credits', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(subjectId);
+    }
+
+    match /users/{userId}/schedules/{scheduleId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(scheduleId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scheduleId) &&
+                       incoming().keys().hasAll(['userId', 'subjectName', 'dayOfWeek', 'startMinutes', 'endMinutes', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'subjectId', 'subjectName', 'room', 'dayOfWeek', 'startMinutes', 'endMinutes', 'colorHex', 'createdAt', 'updatedAt']) &&
+                       isValidScheduleBlock(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scheduleId) &&
+                       isValidScheduleBlock(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['subjectId', 'subjectName', 'room', 'dayOfWeek', 'startMinutes', 'endMinutes', 'colorHex', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(scheduleId);
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(taskId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll(['userId', 'title', 'category', 'priority', 'dueDate', 'colorHex', 'completed', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'description', 'subjectName', 'category', 'priority', 'dueDate', 'dueTime', 'colorHex', 'completed', 'createdAt', 'updatedAt']) &&
+                       isValidAgendaTask(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidAgendaTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'subjectName', 'category', 'priority', 'dueDate', 'dueTime', 'colorHex', 'completed', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+  }
+}

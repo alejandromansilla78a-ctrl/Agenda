@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Agenda Plus</string>
+
+    <!-- Navigation & Screens -->
+    <string name="nav_today">Hoy</string>
+    <string name="nav_schedule">Horario</string>
+    <string name="nav_calendar">Agenda</string>
+    <string name="nav_subjects">Materias</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_headline">Agenda Plus</string>
+    <string name="auth_subheadline">Tu agenda personal estudiantil</string>
+    <string name="auth_description">Organiza tus horarios de clase, tareas, exámenes y materias con sincronización en la nube y widgets en tu pantalla de inicio.</string>
+    <string name="auth_feature_schedule">Horarios semanales y clase en curso</string>
+    <string name="auth_feature_calendar">Calendario académico de tareas y exámenes</string>
+    <string name="auth_feature_widgets">Widgets nativos «Horarios de hoy» y «Calendario»</string>
+    <string name="auth_google_button">Continuar con Google</string>
+    <string name="auth_signing_in">Iniciando sesión…</string>
+
+    <!-- Widgets -->
+    <string name="widget_schedule_label">Horarios de hoy</string>
+    <string name="widget_events_label">Calendario</string>
+    <string name="widget_empty_schedule">Sin clases hoy</string>
+    <string name="widget_empty_events">Sin tareas pendientes</string>
+
+    <!-- General Actions & Content Descriptions -->
+    <string name="cd_app_logo">Logotipo de Agenda Plus</string>
+    <string name="cd_account_menu">Cuenta y widgets</string>
+    <string name="cd_add_item">Agregar nuevo elemento</string>
+    <string name="cd_edit">Editar</string>
+    <string name="cd_delete">Eliminar</string>
+    <string name="cd_prev_month">Mes anterior</string>
+    <string name="cd_next_month">Mes siguiente</string>
+    <string name="cd_toggle_complete">Marcar tarea</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_sign_out">Cerrar sesión</string>
+</resources>
